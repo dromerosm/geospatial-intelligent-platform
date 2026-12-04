@@ -39,7 +39,7 @@ The map now uses MapLibre and OpenFreeMap without a basemap API key. See the
 | Twin | Precomputed per-cell context, keyed by **H3** | D1 (Phase 2) |
 | Decide | Explainable deterministic scoring — authoritative for events | Worker (Phase 3) |
 | Explain | Single LLM briefing, above threshold only | **Groq `gpt-oss-120b`, direct** (Phase 4) |
-| Operate | Map + REST + **Telegram alerts** (high/critical) | **Pages** + Worker + Bot API (Phase 5) |
+| Operate | Map + REST + **Telegram alerts** (high/critical) | Assets Worker (map) + Worker + Bot API (Phase 5) |
 
 No PostGIS: spatial joins are by **H3 cell key**; geometry math runs in the Worker
 (`h3-js`). See [`docs/architecture.md`](docs/architecture.md).

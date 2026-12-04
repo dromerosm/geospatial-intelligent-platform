@@ -8,6 +8,8 @@ export interface Env {
   REGION: string;
   // Hard rate limiter for the API endpoints (native Workers Rate Limiting).
   API_RL: RateLimit;
+  // The interactive map: an assets-only Worker (wrangler.map.jsonc) served at /mapa/.
+  MAP: Fetcher;
   // Secrets (via .dev.vars locally / `wrangler secret put` in prod).
   FIRMS_MAP_KEY: string;
   AEMET_API_KEY: string;

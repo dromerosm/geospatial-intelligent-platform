@@ -1,0 +1,2 @@
+# Workers static assets would answer this with a 307; Pages sent a 308.
+/index.html / 308

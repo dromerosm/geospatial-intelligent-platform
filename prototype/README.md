@@ -18,8 +18,8 @@ It does not run cron jobs, access credentials or expose manual ingestion routes.
 An internet connection is required for live data, MapLibre, h3-js and map tiles.
 
 A plain static server also works for the territorial snapshot, but live API
-layers need the proxy or the production `/mapa/` route. The Pages hostname alone
-does not supply the Worker API.
+layers need the proxy or the production `/mapa/` route. The map Worker has no
+public hostname of its own, so `/mapa/` is the only place it is served.
 
 ## Features
 
@@ -105,8 +105,12 @@ layout and console errors. Switch back to Oscuro with overlays still enabled,
 then turn them off and on. See the [migration record](../docs/maplibre-migration.md)
 for the decisions, observed results, limitations and rollback procedure.
 
-The existing Pages project is `geospatial-platform-map`. The Worker proxies it
-under `/mapa/`; a map-only release does not require a Worker deployment.
+The map is the assets-only Worker `geospatial-platform-map` (`wrangler.map.jsonc`,
+no script and no public hostname; files listed in `prototype/.assetsignore` are
+not served). `geospatial-platform` serves it under `/mapa/` through the `MAP`
+service binding, so a map-only release (`npm run map:deploy`) does not require a
+deployment of the main Worker. It replaced the `geospatial-platform-map` Pages
+project on 2026-12-04.
 Rebuild the GeoJSON with `npm run map:build` only when the territorial snapshot
 changes. This migration keeps the dataset and its classification scales intact.
 

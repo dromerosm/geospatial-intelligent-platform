@@ -1,0 +1,17 @@
+{
+	// The interactive map (prototype/) as Workers static assets, with no Worker script.
+	// It has no public hostname: geospatial-platform serves it at /mapa/ through the
+	// MAP service binding. Migrated from the geospatial-platform-map Pages project on 2026-12-04.
+	// Deploy with `npm run map:deploy`.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "geospatial-platform-map",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./prototype",
+		// Pages had no 404.html here, so it answered unknown paths with index.html and a 200.
+		"not_found_handling": "single-page-application",
+		"html_handling": "auto-trailing-slash"
+	},
+	"workers_dev": false,
+	"preview_urls": false
+}

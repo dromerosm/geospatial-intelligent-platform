@@ -285,15 +285,23 @@ export default {
     const url = new URL(req.url);
     const { pathname } = url;
 
-    // The interactive map is a separate Cloudflare Pages project. This hostname
-    // belongs to the Worker, so serve the map at /mapa by reverse-proxying to
-    // Pages (strip the /mapa prefix; relative asset URLs resolve under /mapa/).
+    // The interactive map is a separate assets-only Worker (wrangler.map.jsonc)
+    // reached through the MAP service binding. Serve it at /mapa: strip the
+    // prefix on the way in (relative asset URLs resolve under /mapa/) and put
+    // it back on root-relative redirects on the way out.
     if (pathname === "/mapa") {
       return Response.redirect(`${url.origin}/mapa/`, 308); // so relative assets resolve
     }
     if (pathname.startsWith("/mapa/")) {
-      const target = `https://geospatial-platform-map.pages.dev${pathname.slice("/mapa".length)}${url.search}`;
-      return fetch(new Request(target, req));
+      const target = `https://map.internal${pathname.slice("/mapa".length)}${url.search}`;
+      const res = await env.MAP.fetch(new Request(target, req));
+      const location = res.headers.get("location");
+      if (location?.startsWith("/") && !location.startsWith("//")) {
+        const headers = new Headers(res.headers);
+        headers.set("location", `/mapa${location}`);
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      }
+      return res;
     }
 
     // Gate the /dev/* manual triggers behind a shared secret. They mutate D1,

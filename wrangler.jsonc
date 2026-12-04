@@ -55,6 +55,11 @@
 
   // Custom domain. Requires the zone `diegoromero.es` on this Cloudflare
   // account; the first `wrangler deploy` provisions the hostname + cert.
+  // The interactive map Worker (wrangler.map.jsonc), proxied at /mapa/.
+  "services": [
+    { "binding": "MAP", "service": "geospatial-platform-map" }
+  ],
+
   "routes": [
     { "pattern": "geospatial-platform.diegoromero.es", "custom_domain": true }
   ]
