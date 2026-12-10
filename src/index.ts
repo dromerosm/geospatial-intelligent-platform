@@ -210,8 +210,24 @@ function html(body: string): Response {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "public, max-age=600, s-maxage=3600",
+      // Same policy as the map (prototype/_headers): framing only from diegoromero.es sites.
+      "content-security-policy": "frame-ancestors 'self' https://*.diegoromero.es",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": "geolocation=(), microphone=(), camera=()",
     },
   });
+}
+
+// Constant-time check of the X-Dev-Token header against DEV_TOKEN: hash both
+// sides to equal-length digests, then compare with timingSafeEqual.
+async function devTokenMatches(given: string | null, expected: string): Promise<boolean> {
+  if (given === null) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(given)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
 }
 
 function text(body: string): Response {
@@ -225,8 +241,8 @@ Allow: /
 Sitemap: https://geospatial-platform.diegoromero.es/sitemap.xml
 `;
 
-// Minimal sitemap for the Worker-served surfaces (the map is a separate Pages
-// project with its own sitemap under /mapa/).
+// Minimal sitemap for the Worker-served surfaces (the map is a separate
+// assets-only Worker served under /mapa/, with its own sitemap there).
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://geospatial-platform.diegoromero.es/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
@@ -310,7 +326,7 @@ export default {
     // Disabled entirely unless DEV_TOKEN is set; then an exact `X-Dev-Token`
     // match is required. Respond 404 (not 401) so the routes stay invisible.
     if (pathname.startsWith("/dev/")) {
-      if (!env.DEV_TOKEN || req.headers.get("X-Dev-Token") !== env.DEV_TOKEN) {
+      if (!env.DEV_TOKEN || !(await devTokenMatches(req.headers.get("X-Dev-Token"), env.DEV_TOKEN))) {
         return json({ error: "not found" }, 404);
       }
     }

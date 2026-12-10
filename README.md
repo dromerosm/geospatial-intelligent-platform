@@ -93,7 +93,7 @@ docs/             Architecture notes
 
 ## One-time setup
 
-Prerequisites: Node 20+, a Cloudflare account (`npx wrangler login`), a free
+Prerequisites: Node 22.19+ (CI and `.nvmrc` use 24), a Cloudflare account (`npx wrangler login`), a free
 [FIRMS map key](https://firms.modaps.eosdis.nasa.gov/api/map_key/).
 
 ```bash
