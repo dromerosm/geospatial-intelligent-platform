@@ -94,6 +94,8 @@
   let loaded = false;
   function loadGtag() {
     if (loaded || !GA_LIVE_HOST.test(location.hostname)) return;
+    // The choice is shared by every tab and site: it may have been withdrawn since this page read it.
+    if (readChoice() !== "granted") { deny(); return; }
     loaded = true;
     const tag = document.createElement("script");
     tag.async = true;
